@@ -64,7 +64,7 @@ All settings come from environment variables, each with a matching flag override
 | `KEYSYNC_AUTH_URL` | no | Auth API base URL (used for `GET /api/v1/me`). Default: `https://auth.getoptimum.io` |
 | `KEYSYNC_API_KEY` | yes | `ovi_live_*` from the partners dashboard |
 | `KEYSYNC_NETWORK` | no | `mainnet`, `hoodi`, etc. Default: `mainnet` |
-| `KEYSYNC_CHAIN_ID` | no | Corresponding chain ID string. Default: `0x1` |
+| `KEYSYNC_CHAIN_ID` | no | Corresponding chain ID, in `0x` hex (e.g. `0x88bb0` for Hoodi, `560048` in decimal). Default: `0x1` |
 | `KEYSYNC_BEACON_URL` | conditional | Required when using a pubkeys or index-list file |
 | `KEYSYNC_PUBKEYS_FILE` | conditional | One BLS pubkey per line; beacon resolves the index |
 | `KEYSYNC_INDEX_LIST_FILE` | conditional | One validator index per line; beacon resolves the pubkey |
@@ -85,7 +85,11 @@ keysync show                  # print currently-assigned validators
 
 `--max-deletes` is the guardrail against a misconfigured input wiping out an
 operator's assignments: keysync refuses to unassign more than N validators in a
-single run. Bump it when a large exit is expected.
+single run. Bump it when a large exit is expected. A replacement migration
+counts each stale stored row as one delete — replacing a validator the Console holds
+under both "1" and "0x1" deletes only the stale "1" row and keeps the canonical
+"0x1" one, so it counts once; removing it deletes both rows and counts twice.
+Inactive rows are never counted.
 
 ## What it does
 
